@@ -25,8 +25,9 @@
 	handle {
 		# Names in assets/ change with their content, everything else is asked for again.
 		@hashed path /assets/*
-		header Cache-Control "no-cache"
+		@others not path /assets/*
 		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		header @others Cache-Control "no-cache"
 		root * /srv
 		file_server
 	}

@@ -28,7 +28,6 @@ docker compose up -d --build
 ```
 
 Затем скопировать `nginx-host.conf` в `/etc/nginx/conf.d/desaichk.conf`, получить сертификат (`certbot`) и перезагрузить nginx.
-Папки `/etc/nginx/private-profiles` на новом сервере может не быть, это не ошибка.
 
 ## Заявки на треки
 
