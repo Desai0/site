@@ -1,0 +1,38 @@
+{
+	admin off
+	persist_config off
+}
+
+# ":80" behind another web server; a domain name makes Caddy fetch and renew the certificate itself.
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	# 'unsafe-eval': the SpacetimeDB client builds its readers with new Function() and cannot connect without it.
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' {$SPACETIMEDB_ORIGINS}; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' mailto:"
+	}
+
+	handle /api/* {
+		request_body {
+			max_size 8KB
+		}
+		reverse_proxy tracks:18080
+	}
+
+	handle {
+		# Names in assets/ change with their content, everything else is asked for again.
+		@hashed path /assets/*
+		header Cache-Control "no-cache"
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		root * /srv
+		file_server
+	}
+}
+
+# Only for the health check inside the container.
+http://:8080 {
+	respond /health 200
+}

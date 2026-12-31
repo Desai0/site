@@ -1,0 +1,76 @@
+# The whole site: docker compose up -d --build
+# It listens only on this machine, behind the web server that is already there. For an empty server see README.md.
+name: desaichk-site
+
+x-small: &small
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 64
+  # Other projects on the machine go first.
+  cpus: 0.5
+  cpu_shares: 128
+  logging:
+    driver: json-file
+    options: { max-size: 1m, max-file: "2" }
+
+services:
+  web:
+    <<: *small
+    image: desaichk-site-web
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+      target: web
+      args:
+        VITE_SPACETIMEDB_HOST: ${VITE_SPACETIMEDB_HOST:-https://maincloud.spacetimedb.com}
+        VITE_SPACETIMEDB_DB_NAME: ${VITE_SPACETIMEDB_DB_NAME:-site-cursors}
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+      SPACETIMEDB_ORIGINS: ${SPACETIMEDB_ORIGINS:-https://maincloud.spacetimedb.com wss://maincloud.spacetimedb.com}
+      GOMEMLIMIT: 48MiB
+      GOMAXPROCS: "1"
+    ports:
+      - "127.0.0.1:${SITE_PORT:-8796}:80"
+    # The binary of Caddy asks for this right and does not start without it.
+    cap_add: [NET_BIND_SERVICE]
+    volumes:
+      - certificates:/data
+    tmpfs:
+      - /config
+    mem_limit: 64m
+    memswap_limit: 64m
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8080/health"]
+      interval: 60s
+      timeout: 5s
+      start_period: 5s
+
+  tracks:
+    <<: *small
+    image: desaichk-site-tracks
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+      target: tracks
+    environment:
+      HOST: 0.0.0.0
+      PORT: "18080"
+      TRACK_STORE_PATH: /app/data/tracks.json
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://desaichk.com}
+      NODE_ENV: production
+    volumes:
+      - tracks:/app/data
+    mem_limit: 128m
+    memswap_limit: 128m
+    init: true
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:18080/health"]
+      interval: 60s
+      timeout: 5s
+      start_period: 5s
+
+volumes:
+  certificates:
+  tracks:

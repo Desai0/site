@@ -1,0 +1,7 @@
+# Added on a server where nothing else uses the ports 80 and 443 (see standalone.env).
+services:
+  web:
+    ports: !override
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
