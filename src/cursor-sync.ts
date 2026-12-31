@@ -27,7 +27,6 @@ const STROKE_BATCH_FLUSH_MS = 1000;
 const STROKE_BATCH_MAX_POINTS = 120;
 const SEND_INTERVAL_DEFAULT_MS = 200;
 const SEND_INTERVAL_DRAWING_MS = 50;
-const ACTIVE_CURSOR_CLASS = 'remote-cursor-active';
 const REMOTE_STROKE_NORMAL_WIDTH = 0.35;
 const REMOTE_STROKE_RIGHT_WIDTH = 2;
 
@@ -83,21 +82,26 @@ function initCursorSync(container: HTMLElement) {
       }
     | null = null;
 
-  const resizeDrawingCanvas = () => {
-    const rect = container.getBoundingClientRect();
-    const nextWidth = Math.round(rect.width);
-    const nextHeight = Math.round(rect.height);
-    if (nextWidth <= 0 || nextHeight <= 0) {
+  // Each canvas covers the whole page and takes tens of megabytes, so it gets its size
+  // only when there is something to draw on it.
+  historyCanvas.width = historyCanvas.height = 0;
+  drawingCanvas.width = drawingCanvas.height = 0;
+  let pageWidth = container.offsetWidth;
+  let pageHeight = container.offsetHeight;
+
+  const openCanvas = (canvas: HTMLCanvasElement) => {
+    if (canvas.width === pageWidth && canvas.height === pageHeight) {
       return;
     }
 
-    historyCanvas.width = nextWidth;
-    historyCanvas.height = nextHeight;
-    drawingCanvas.width = nextWidth;
-    drawingCanvas.height = nextHeight;
+    canvas.width = pageWidth;
+    canvas.height = pageHeight;
   };
 
-  resizeDrawingCanvas();
+  const closeCanvas = (canvas: HTMLCanvasElement) => {
+    canvas.width = 0;
+    canvas.height = 0;
+  };
 
   const clearRemoteCursors = () => {
     for (const el of cursorEls.values()) {
@@ -105,19 +109,14 @@ function initCursorSync(container: HTMLElement) {
     }
     cursorEls.clear();
     lastRemotePoints.clear();
-    if (historyCtx) {
-      historyCtx.clearRect(0, 0, historyCanvas.width, historyCanvas.height);
-    }
-    if (drawingCtx) {
-      drawingCtx.clearRect(0, 0, drawingCanvas.width, drawingCanvas.height);
-    }
+    closeCanvas(historyCanvas);
+    closeCanvas(drawingCanvas);
   };
 
   const toLocalPoint = (x: number, y: number) => {
-    const rect = container.getBoundingClientRect();
     return {
-      x: x * rect.width,
-      y: y * rect.width,
+      x: x * pageWidth,
+      y: y * pageWidth,
     };
   };
 
@@ -159,6 +158,7 @@ function initCursorSync(container: HTMLElement) {
     color: string,
     isRightMouse: boolean
   ) => {
+    openCanvas(drawingCanvas);
     drawSegment(drawingCtx, fromX, fromY, toX, toY, color, isRightMouse);
   };
 
@@ -187,10 +187,11 @@ function initCursorSync(container: HTMLElement) {
       return;
     }
 
-    historyCtx.clearRect(0, 0, historyCanvas.width, historyCanvas.height);
+    closeCanvas(historyCanvas);
     const visibleRows = rows.filter(row => row.connectionId !== selfConnectionId);
-
-    console.info('Stroke history rows:', visibleRows.length);
+    if (visibleRows.length > 0) {
+      openCanvas(historyCanvas);
+    }
 
     for (const row of visibleRows) {
       try {
@@ -271,11 +272,7 @@ function initCursorSync(container: HTMLElement) {
     const clampedX = clamp(x, 0, 1);
     const clampedY = Math.max(0, y);
     const point = toLocalPoint(clampedX, clampedY);
-    el.style.left = `${point.x}px`;
-    el.style.top = `${point.y}px`;
-    el.classList.remove(ACTIVE_CURSOR_CLASS);
-    void el.offsetWidth;
-    el.classList.add(ACTIVE_CURSOR_CLASS);
+    el.style.transform = `translate(${point.x}px, ${point.y}px)`;
   };
 
   const syncAll = () => {
@@ -349,11 +346,6 @@ function initCursorSync(container: HTMLElement) {
 
     const batch = pendingStrokeBatch;
     pendingStrokeBatch = null;
-    console.info('Sending stroke batch:', {
-      points: batch.points.length,
-      page: batch.page,
-      isRightMouse: batch.isRightMouse,
-    });
     void connection.reducers
       .addStrokeBatch({
         id: createStrokeBatchId(),
@@ -487,7 +479,6 @@ function initCursorSync(container: HTMLElement) {
   container.addEventListener('touchstart', sendTouchPosition, { passive: true });
   container.addEventListener('touchmove', sendTouchPosition, { passive: true });
   window.__recordCursorTrailSegment = detail => {
-    console.info('Trail segment received.');
     const fromX = typeof detail.fromX === 'number' ? detail.fromX : Number.NaN;
     const fromY = typeof detail.fromY === 'number' ? detail.fromY : Number.NaN;
     const toX = typeof detail.toX === 'number' ? detail.toX : Number.NaN;
@@ -511,13 +502,26 @@ function initCursorSync(container: HTMLElement) {
     }
   });
   window.addEventListener('beforeunload', flushStrokeBatch);
-  window.addEventListener('resize', resizeDrawingCanvas);
-  window.addEventListener('resize', syncAll);
-  window.addEventListener('resize', () => {
-    if (connection) {
-      void loadStrokeHistory(connection);
+
+  // The page also grows without a window resize. A phone, on the other hand, reports a resize
+  // each time it hides the address bar, and nothing has to be drawn again then.
+  let resizeTimer = 0;
+  new ResizeObserver(() => {
+    if (container.offsetWidth === pageWidth && container.offsetHeight === pageHeight) {
+      return;
     }
-  });
+
+    pageWidth = container.offsetWidth;
+    pageHeight = container.offsetHeight;
+    closeCanvas(drawingCanvas);
+    syncAll();
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      if (connection && isConnected) {
+        void loadStrokeHistory(connection);
+      }
+    }, 250);
+  }).observe(container);
 
   const connect = (authToken?: string | null) => {
     connection?.disconnect();

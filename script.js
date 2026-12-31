@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (roll) {
       roll.style.backgroundPosition = `12px ${scrollY * 0.6}px, 0 0`;
     }
-  });
+  }, { passive: true });
 
   // --- Универсальная система генерации штриховок и подчеркиваний ---
   const observer = new ResizeObserver(entries => {
@@ -56,8 +56,12 @@ function initCursorTrail() {
   function resize() {
     // При ресайзе просто сбрасываем размеры под контейнер
     // В рамках портала это допустимо, чтобы не грузить память
-    canvas.width = container.offsetWidth;
-    canvas.height = container.offsetHeight;
+    const width = container.offsetWidth;
+    const height = container.offsetHeight;
+    // Телефон шлёт resize, когда прячет адресную строку. Размер листа тот же, рисунок не стираем.
+    if (canvas.width === width && canvas.height === height) return;
+    canvas.width = width;
+    canvas.height = height;
 
     ctx.strokeStyle = 'rgba(50, 50, 50, 0.2)';
     ctx.lineWidth = 0.8;

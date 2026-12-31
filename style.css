@@ -1424,8 +1424,8 @@ button,
     position: absolute;
     width: 0;
     height: 0;
-    will-change: left, top;
-    transition: left 0.08s linear, top 0.08s linear, opacity 0.2s ease;
+    will-change: transform;
+    transition: transform 0.08s linear, opacity 0.2s ease;
 }
 
 .remote-cursor-dot {
@@ -1459,10 +1459,6 @@ button,
     transform: translateY(-50%);
     backdrop-filter: blur(4px);
     white-space: nowrap;
-}
-
-.remote-cursor-active .remote-cursor-dot {
-    animation: none;
 }
 
 @keyframes remote-cursor-pulse {
@@ -1961,5 +1957,355 @@ button,
         min-height: 26px;
         padding: 4px 8px;
         font-size: 0.68rem;
+    }
+}
+
+/* Ссылка меню открывает раздел под шапкой, а не за ней */
+[id="about"],
+[id="projects"],
+[id="contact"] {
+    scroll-margin-top: 150px;
+}
+
+@media (max-width: 1200px) {
+    .hero-section {
+        padding: 0 40px;
+    }
+
+    .hero-title {
+        font-size: min(7rem, 8.5vw);
+    }
+
+    /* На такой ширине пометка целиком за краем листа и только растягивает страницу */
+    .letter-shadow-note2 {
+        display: none;
+    }
+}
+
+/* Телефон и узкий планшет: всё в один столбик */
+@media (max-width: 900px) {
+    body {
+        padding: 0;
+    }
+
+    .notebook-page {
+        overflow-x: clip;
+    }
+
+    .spirals {
+        left: -30px;
+    }
+
+    .side-wave-left {
+        left: 2px !important;
+    }
+
+    .side-wave-right {
+        right: -20px !important;
+    }
+
+    .page-content {
+        padding: 20px 20px 40px 42px;
+    }
+
+    [id="about"],
+    [id="projects"],
+    [id="contact"] {
+        scroll-margin-top: 110px;
+    }
+
+    .header-flat {
+        flex-direction: row;
+        align-items: center;
+        gap: 18px;
+        padding: 14px 14px 12px 42px;
+    }
+
+    .logo-sketch {
+        font-size: 2.6rem;
+        border-bottom-width: 3px;
+    }
+
+    .nav-sketch {
+        flex: 1;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 10px 14px;
+        padding-bottom: 0;
+        font-size: 1.15rem;
+    }
+
+    .nav-item {
+        gap: 5px;
+        white-space: nowrap;
+    }
+
+    .checkbox {
+        font-size: 1.2rem;
+        white-space: nowrap;
+    }
+
+    .hero-section {
+        flex-direction: column;
+        align-items: stretch;
+        margin-top: 50px;
+        padding: 0;
+    }
+
+    .hero-left,
+    .hero-right {
+        flex: none;
+    }
+
+    .hero-title {
+        font-size: clamp(2.8rem, 15.5vw, 6rem);
+        margin-bottom: 30px;
+    }
+
+    .hero-subtitle {
+        margin-left: 6px;
+        font-size: clamp(1.05rem, 4.6vw, 1.5rem);
+    }
+
+    .hero-quote {
+        margin: 1.6rem 0 0 6px;
+        font-size: 1rem;
+    }
+
+    .nb-heart-top {
+        top: 0.7%;
+        left: 80%;
+    }
+
+    /* Здесь на этом месте подпись стрелки */
+    .quote-heart {
+        display: none;
+    }
+
+    .hero-arrow {
+        right: max(36px, calc(50% - 190px));
+        bottom: -50px;
+        transform: rotate(62deg) scale(0.5);
+        transform-origin: 100% 100%;
+    }
+
+    .arrow-label {
+        right: 60px;
+        bottom: -70px;
+        font-size: 3.6rem;
+        white-space: nowrap;
+        transform: rotate(-68deg);
+    }
+
+    .hero-right {
+        width: min(280px, 82%);
+        margin: 80px auto 0;
+    }
+
+    .avatar-block {
+        max-width: none;
+        height: auto;
+    }
+
+    .works-fragments {
+        min-height: 0;
+        margin-top: 90px;
+        padding: 0;
+    }
+
+    .works-title {
+        margin-bottom: 10px;
+        font-size: clamp(2.6rem, 12vw, 4.6rem);
+    }
+
+    .works-title small {
+        font-size: 0.8rem;
+    }
+
+    .fragment-main,
+    .fragment-small,
+    .fragment-note-card {
+        min-height: 0;
+        padding: 38px 26px 34px;
+    }
+
+    .fragment-card h2 {
+        font-size: clamp(2.2rem, 11vw, 4.6rem);
+        margin-bottom: 20px;
+    }
+
+    .fragment-card h3 {
+        font-size: clamp(2rem, 9vw, 3rem);
+    }
+
+    .fragment-corner-pin {
+        width: 40px;
+        height: 40px;
+        right: 20px;
+        top: 16px;
+    }
+
+    .tape-b {
+        left: -20px;
+    }
+
+    .marker-blue {
+        font-size: 1.7rem !important;
+    }
+
+    .mini-flow {
+        flex-wrap: wrap;
+        font-size: 1.7rem;
+    }
+
+    .works-scratch,
+    .works-red-note {
+        font-size: clamp(2rem, 9vw, 3rem);
+    }
+
+    .works-scratch {
+        padding: 24px 20px;
+    }
+
+    .contact-letter-section {
+        min-height: 0;
+        margin-top: 80px;
+        padding: 0;
+    }
+
+    .letter-shadow-note {
+        position: relative;
+        left: 0;
+        top: 0;
+        font-size: clamp(2.4rem, 11vw, 4.4rem);
+        line-height: 1;
+    }
+
+    .letter-form {
+        width: 100%;
+        margin-top: 50px;
+        padding: 50px 24px 30px;
+        background-position:
+            0 128px,
+            10px 0,
+            0 0;
+        transform: rotate(0.6deg);
+    }
+
+    .letter-form::before {
+        inset: 12px;
+    }
+
+    .letter-form::after {
+        left: 10px;
+    }
+
+    .letter-tape {
+        width: 100px;
+        height: 36px;
+    }
+
+    .letter-tape-left {
+        left: 24px;
+    }
+
+    .letter-tape-right {
+        right: 24px;
+    }
+
+    .letter-stamp {
+        right: 20px;
+        top: 34px;
+        width: 88px;
+        height: 68px;
+    }
+
+    .letter-stamp span {
+        font-size: 1.7rem;
+    }
+
+    .letter-stamp small {
+        font-size: 1.2rem;
+    }
+
+    .letter-header,
+    .letter-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+
+    .letter-header {
+        padding-right: 110px;
+    }
+
+    .letter-field label {
+        font-size: 1.6rem;
+    }
+
+    .letter-message textarea {
+        min-height: 200px;
+        font-size: 1.4rem;
+    }
+
+    .letter-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+    }
+
+    .letter-signature {
+        max-width: 100%;
+        overflow: hidden;
+        font-size: 1.5rem;
+        white-space: nowrap;
+    }
+
+    .letter-send {
+        align-self: center;
+        font-size: 2.2rem;
+    }
+
+    .letter-red-note {
+        position: relative;
+        left: 0;
+        bottom: 0;
+        margin-top: 26px;
+        font-size: 1.7rem;
+        text-align: center;
+        transform: rotate(-3deg);
+    }
+
+    .contact-tear-tabs {
+        width: 96%;
+        gap: 6px;
+    }
+
+    .contact-tear-tabs a {
+        flex: 1;
+        min-width: 0;
+        padding: 14px 4px 18px;
+        font-size: clamp(1.1rem, 5.4vw, 2rem);
+    }
+
+    .track-intro,
+    .track-flow-board,
+    .track-tools-grid,
+    .track-page-footer-note {
+        margin-left: 4px;
+        margin-right: 4px;
+    }
+
+    .track-intro {
+        margin-top: 60px;
+    }
+
+    .track-intro,
+    .track-flow-grid,
+    .track-tools-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .track-form-hint {
+        overflow-wrap: anywhere;
     }
 }

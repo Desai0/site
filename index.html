@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Desaichk — Portfolio</title>
+  <meta name="description" content="Desaichk: разработчик, который придумывает, ломает и пересобирает системы.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -120,7 +121,7 @@
           data-scribble-stroke="1.5"></div>
       </div>
 
-      <div class="hero-section">
+      <div class="hero-section" id="about">
 
         <!-- Левая часть: Заголовок -->
         <div class="hero-left">
@@ -213,7 +214,9 @@
             <div class="avatar-heart" data-scribble="true" data-scribble-type="heart"
               data-scribble-color="rgba(0, 100, 255, 0.5)" data-scribble-passes="2" data-scribble-jitter="5"></div>
 
-            <img src="images/ava.webp" width="1200" height="1600" alt="Desaichk Avatar" class="pencil-avatar">
+            <img src="images/ava.webp" srcset="images/ava-600.webp 600w, images/ava.webp 1200w"
+              sizes="(max-width: 768px) 250px, 420px" width="1200" height="1600" fetchpriority="high"
+              alt="Desaichk Avatar" class="pencil-avatar">
 
             <!-- Скотч по краям (как будто кусок со скетчем приклеен к листу) -->
             <div class="tape tape-top"></div>

@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -69,14 +69,9 @@ async function handleSubmit(req, res) {
     return;
   }
 
-  const store = await readStore();
-  const id = String(store.nextId);
-  store.nextId += 1;
-
   const now = new Date().toISOString();
   const searchResult = await findDownloadLink({ title, artist });
-  const record = {
-    id,
+  const record = await addTrack({
     title,
     artist,
     sourceLink,
@@ -86,11 +81,27 @@ async function handleSubmit(req, res) {
     matchedTitle: searchResult.matchedTitle,
     createdAt: now,
     updatedAt: now,
-  };
+  });
 
-  store.tracks[id] = record;
-  await writeStore(store);
   sendJson(res, 201, record);
+}
+
+// Requests are stored one after another: the search takes seconds, and two requests
+// that read the file at the same time would get the same id and lose one of them.
+let storeQueue = Promise.resolve();
+
+function addTrack(fields) {
+  const added = storeQueue.then(async () => {
+    const store = await readStore();
+    const id = String(store.nextId);
+    store.nextId += 1;
+    store.tracks[id] = { id, ...fields };
+    await writeStore(store);
+    return store.tracks[id];
+  });
+
+  storeQueue = added.catch(() => {});
+  return added;
 }
 
 async function handleLookup(res, id) {
@@ -248,7 +259,9 @@ async function readStore() {
 
 async function writeStore(store) {
   await mkdir(dirname(STORE_PATH), { recursive: true });
-  await writeFile(STORE_PATH, `${JSON.stringify(store, null, 2)}\n`, 'utf8');
+  // A finished file takes the place of the old one, so a stop in the middle loses nothing.
+  await writeFile(`${STORE_PATH}.new`, `${JSON.stringify(store, null, 2)}\n`, 'utf8');
+  await rename(`${STORE_PATH}.new`, STORE_PATH);
 }
 
 function sendJson(res, statusCode, payload) {
